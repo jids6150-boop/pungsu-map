@@ -732,6 +732,12 @@ const MF=[[
 const DIR=['북','북북동','북동','동북동','동','동남동','남동','남남동','남','남남서','남서','서남서','서','서북서','북서','북북서'];
 const crit=()=>$('#crit').innerHTML=F.map(f=>`<p><b>${f[0]}</b> ${f[1]}</p>`).join('')+`<p>영상 기준은 유튜브 풍수부동산 영상이 공개한 배점(55·20·25)과 측정 범위를 따랐습니다. 원자료를 점수로 바꾸는 식은 공개되지 않아 추정했으므로 영상의 점수와 다를 수 있습니다.</p><p>고전에는 숫자 기준이 없습니다. 각도, 거리, 비중은 고전의 서술을 수치로 옮긴 이 프로그램의 해석입니다. 현장의 흙, 바위, 지하수, 건물과 도로는 반영하지 않으며, 위성 고도에는 건물 높이가 일부 섞여 있습니다. 물길은 고도로 추정했습니다.</p><p>풍수 점수는 전통적 해석이며 집값이나 안전, 투자 수익을 예측하지 않습니다.</p><p>건물 색은 120m 간격 점수를 이어서 계산하므로 붙어 있는 건물끼리는 점수가 비슷합니다. 건물의 약 80%는 자료에 용도가 없습니다. 그래서 건물만 보기는 용도 미상인 건물을 포함하고 공장, 학교, 종교, 군사, 농업 시설로 확인된 건물만 뺐습니다. 주택과 상가 보기에는 용도가 확인된 일부만 나옵니다. 건물이 자료에 없는 곳도 있습니다. 장소 이름도 공개 자료라 위치가 틀리거나 없는 곳이 있습니다.</p><p>위성사진: 유럽우주국 Sentinel-2(해상도 10m, 2026년 10월 촬영, 북쪽 일부는 2025년 10월)를 가공했습니다. 크게 확대하면 사진은 흐려집니다. 주소는 공개 장소 자료에서 모은 것이라 빠진 번호가 많습니다.</p><p>고도: AWS Terrain Tiles(SRTM 등), 약 60m 격자. 행정경계: 통계청 2018년 기준(southkorea-maps)이라 최근 개편은 반영되지 않았습니다. 3기 신도시는 실제 지구계가 아니라 대략적인 중심에 비슷한 면적의 원을 놓고 계산했습니다.</p>`;
 const map=L.map('map',{preferCanvas:true,maxZoom:19,minZoom:8}).setView([37.52,127.0],10);
+// 오른쪽 버튼을 누른 채 끌어도 지도가 움직인다
+{const m=map.getContainer();let p=null,dx=0,dy=0,f=0;const go=()=>{f=0;if(dx||dy){map.panBy([-dx,-dy],{animate:false});dx=dy=0}},end=()=>{if(p){p=null;m.style.cursor=''}};
+ m.addEventListener('contextmenu',e=>e.preventDefault());
+ m.addEventListener('mousedown',e=>{if(e.button!==2||e.target.closest('.leaflet-control'))return;e.preventDefault();map.stop();p=[e.clientX,e.clientY];m.style.cursor='grabbing'});
+ addEventListener('mousemove',e=>{if(!p)return;if(!(e.buttons&2))return end();dx+=e.clientX-p[0];dy+=e.clientY-p[1];p=[e.clientX,e.clientY];f=f||requestAnimationFrame(go)});
+ addEventListener('mouseup',e=>{if(e.button===2)end()});addEventListener('blur',end)}
 map.createPane('rel').style.zIndex=150;map.createPane('rel2').style.zIndex=201;
 const im={},pic=n=>im[n]||(im[n]=new Promise((r,x)=>{const i=new Image;i.onload=()=>r(i);i.onerror=()=>{delete im[n];x(Error(n))};i.src='sat/'+n+'.jpg'}));
 const Sat=L.GridLayer.extend({createTile(c,done){const r=Math.min(2,devicePixelRatio||1),e=document.createElement('canvas');e.width=e.height=256*r;const g=e.getContext('2d'),u=2**(12-c.z),x=c.x*u-3480,y=c.y*u-1574;g.imageSmoothingQuality='high';
